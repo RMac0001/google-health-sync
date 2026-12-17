@@ -12,6 +12,7 @@ import { GoogleHealthClient } from "./google/client";
 import { errorMessage, type HttpClient } from "./google/http";
 import type { FoodLogStore } from "./jobs/types";
 import { TextPromptModal, TextViewModal } from "./modals";
+import { diagnoseBurn, formatDiagnosis } from "./jobs/diagnostics";
 import { listDayEntries } from "./jobs/intake";
 import { isSyncDue } from "./scheduler";
 import {
@@ -79,6 +80,11 @@ export default class GoogleHealthSyncPlugin extends Plugin {
 			id: "show-entries",
 			name: "Show Google Health entries for a date",
 			callback: () => this.promptShowEntries(),
+		});
+		this.addCommand({
+			id: "show-burn",
+			name: "Show Google Health burn for a date",
+			callback: () => this.promptShowBurn(),
 		});
 
 		this.app.workspace.onLayoutReady(() => {
@@ -221,6 +227,34 @@ export default class GoogleHealthSyncPlugin extends Plugin {
 					const points = await listDayEntries(date, this.client);
 					const text = `${points.length} entries on ${date}\n\n${JSON.stringify(points, null, 2)}`;
 					new TextViewModal(this.app, `Google Health entries: ${date}`, text).open();
+				} catch (error) {
+					new Notice(`Google Health Sync: ${errorMessage(error)}`, STICKY);
+				}
+			},
+		}).open();
+	}
+
+	/** Diagnostics: shows one day's burn as Google's API reports it, several ways. */
+	private promptShowBurn(): void {
+		if (!this.isConnected()) {
+			new Notice("Google Health Sync: connect your Google account in settings first.");
+			return;
+		}
+		new TextPromptModal(this.app, {
+			title: "Show Google Health burn",
+			description:
+				"Asks Google for one day's calories burned several ways, to compare with the Google Health app. Changes nothing.",
+			placeholder: "YYYY-MM-DD",
+			submitText: "Show",
+			validate: (value) =>
+				parseLocalDate(value) ? undefined : "Enter a date as YYYY-MM-DD.",
+			onSubmit: async (value) => {
+				const date = formatLocalDate(parseLocalDate(value) as Date);
+				try {
+					new Notice("Google Health Sync: asking Google…");
+					const results = await diagnoseBurn(date, this.client);
+					const text = formatDiagnosis(date, results);
+					new TextViewModal(this.app, `Google Health burn: ${date}`, text).open();
 				} catch (error) {
 					new Notice(`Google Health Sync: ${errorMessage(error)}`, STICKY);
 				}

@@ -94,6 +94,9 @@ Every change is saved immediately; a short "settings saved" notice confirms it.
   Doesn't affect the daily schedule.
 - **Show Google Health entries for a date:** lists the food entries Google Health returns for
   one day (for troubleshooting), with a button to copy them.
+- **Show Google Health burn for a date:** asks Google for one day's calories burned several
+  ways (all sources, wearables only, Google sources, a 3-day request, and active calories)
+  so the numbers can be compared with the Google Health app. Read-only; changes nothing.
 
 ## Scheduling
 
@@ -156,18 +159,18 @@ when `main.js` changes.
 
 ### Project layout
 
-| Path                 | Purpose                                                                 |
-| -------------------- | ----------------------------------------------------------------------- |
-| `src/main.ts`        | Plugin lifecycle, commands, scheduler loop, vault access                |
-| `src/settings.ts`    | Settings, run state and the settings tab                                |
-| `src/sync.ts`        | Runs both jobs over a list of days; summaries                           |
-| `src/scheduler.ts`   | Whether the daily run is due                                            |
-| `src/dates.ts`       | Local-date helpers, path templates, sync window                         |
-| `src/jobs/`          | `intake.ts` (push to Google Health), `burn.ts` (pull into the food log) |
-| `src/google/`        | OAuth (`auth.ts`), generic data-points client (`client.ts`), HTTP types |
-| `src/credentials.ts` | Client secret and refresh token in Obsidian secret storage              |
-| `tests/`             | Vitest tests against a fake Google API and in-memory food logs          |
-| `STATUS.md`          | Implementation notes and anything still to verify against the live API  |
+| Path                 | Purpose                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| `src/main.ts`        | Plugin lifecycle, commands, scheduler loop, vault access                 |
+| `src/settings.ts`    | Settings, run state and the settings tab                                 |
+| `src/sync.ts`        | Runs both jobs over a list of days; summaries                            |
+| `src/scheduler.ts`   | Whether the daily run is due                                             |
+| `src/dates.ts`       | Local-date helpers, path templates, sync window                          |
+| `src/jobs/`          | `intake.ts` (push), `burn.ts` (pull burn), `diagnostics.ts` (burn check) |
+| `src/google/`        | OAuth (`auth.ts`), generic data-points client (`client.ts`), HTTP types  |
+| `src/credentials.ts` | Client secret and refresh token in Obsidian secret storage               |
+| `tests/`             | Vitest tests against a fake Google API and in-memory food logs           |
+| `STATUS.md`          | Implementation notes and anything still to verify against the live API   |
 
 ## Releasing
 

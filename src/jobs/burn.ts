@@ -58,7 +58,7 @@ export async function writeBurn(
 	return { status: "wrote", kcal };
 }
 
-function rollupDate(point: DailyRollupDataPoint): string | null {
+export function rollupDate(point: DailyRollupDataPoint): string | null {
 	const date = point.civilStartTime?.date;
 	if (!date?.year || !date.month || !date.day) return null;
 	return formatLocalDate(new Date(date.year, date.month - 1, date.day));

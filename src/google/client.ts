@@ -84,11 +84,16 @@ export class GoogleHealthClient {
 		});
 	}
 
-	/** Daily roll-up over the civil date range [start, endExclusive), one point per day. */
+	/**
+	 * Daily roll-up over the civil date range [start, endExclusive), one point per day.
+	 * `dataSourceFamily` (e.g. "google-wearables") limits which sources are rolled up;
+	 * left out, Google rolls up all sources.
+	 */
 	async dailyRollUp(
 		dataType: string,
 		start: CivilDate,
 		endExclusive: CivilDate,
+		dataSourceFamily?: string,
 	): Promise<DailyRollupDataPoint[]> {
 		const points: DailyRollupDataPoint[] = [];
 		let pageToken: string | undefined;
@@ -97,6 +102,9 @@ export class GoogleHealthClient {
 				range: { start: { date: start }, end: { date: endExclusive } },
 				windowSizeDays: 1,
 			};
+			if (dataSourceFamily) {
+				body.dataSourceFamily = `users/me/dataSourceFamilies/${dataSourceFamily}`;
+			}
 			if (pageToken) body.pageToken = pageToken;
 			const page = await this.request<RollUpResponse>(
 				"POST",

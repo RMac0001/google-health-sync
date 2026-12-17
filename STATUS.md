@@ -77,6 +77,14 @@ screen's Branding page, which Google requires before publishing to production.
   status and tried names in the error, and adds a **Show Google Health entries for a date**
   command to see exactly what Google returns.
 
+- **Burn doesn't match the Google Health app (seen 2026-12-16/17, v0.3.1).** The plugin
+  writes exactly what `total-calories` `dailyRollUp` returns, but it differed from the app:
+  Dec 16 API 3101 vs app 3485; Dec 15 API 3151 on Dec 16, then 3060 on Dec 17, vs app 3151.
+  The request uses the default data source family (all sources). 0.3.2 adds a **Show Google
+  Health burn for a date** command that queries the day by source family
+  (`google-wearables`, `google-sources`), with a 3-day range, and `active-energy-burned`, to
+  find which request matches the app.
+
 ## Behaviour notes
 
 - A run is recorded as complete (`lastRunDate` / `lastProcessedDate` updated) only when
