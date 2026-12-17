@@ -4,18 +4,33 @@ import { readPositiveNumber, type FoodLogStore, type JobResult } from "./types";
 
 export const TOTAL_CALORIES = "total-calories";
 
+/** Data source families for the burn roll-up, with their labels in settings. */
+export const BURN_SOURCES = {
+	"google-wearables": "Google/Fitbit wearables only",
+	"google-sources": "Google sources (wearables, manual logs, Health Connect)",
+	"all-sources": "All sources",
+} as const;
+
+export type BurnSource = keyof typeof BURN_SOURCES;
+
 export interface BurnSettings {
 	foodLogPath: string;
 	burnProperty: string;
+	burnSource: BurnSource;
 }
 
 /**
  * Fetches total calories burned (resting + active) for consecutive `dates` in one daily
- * roll-up request. Days with no data are absent from the result — never zero-filled.
+ * roll-up request, from the `source` data source family. Days with no data are absent from
+ * the result — never zero-filled.
+ *
+ * "All sources" can differ a lot from the Google Health app (seen: 3101 vs the app's 3485),
+ * because other apps' data is mixed in; "google-wearables" matched the app.
  */
 export async function fetchBurn(
 	dates: string[],
 	client: GoogleHealthClient,
+	source: BurnSource = "google-wearables",
 ): Promise<Map<string, number>> {
 	const burn = new Map<string, number>();
 	const first = dates[0];
@@ -26,6 +41,7 @@ export async function fetchBurn(
 		TOTAL_CALORIES,
 		toCivilDate(first),
 		toCivilDate(addDays(last, 1)),
+		source,
 	);
 	for (const point of points) {
 		const date = rollupDate(point);

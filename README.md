@@ -9,7 +9,8 @@ independent jobs:
 1. **Push intake:** reads `cal_total` (plus carbs, fat and protein) from that day's food log and sends it to Google Health
    as one nutrition entry named "Daily intake".
 2. **Pull burn:** fetches that day's total calories burned (resting + active) from Google
-   Health and writes it to `calories_burned` in the same food log.
+   Health and writes it to `calories_burned` in the same food log. By default only Google/Fitbit
+   wearable data is counted, which matches the Google Health app.
 
 The plugin never creates notes, never writes or pushes a zero in place of missing data, and
 never touches daily notes. Each run also re-checks the last few days (look-back), so late
@@ -79,6 +80,7 @@ The client secret and refresh token are kept in Obsidian's secret storage, not i
 | Food log path                  | `Data/Food Logs/FL-{YYYY}/FL-{YYYY}-{MM}/FL-{YYYY}-{MM}-{DD}.md` | `{YYYY}`, `{MM}`, `{DD}` are replaced with the date.                              |
 | Intake property                | `cal_total`                                                      | Read from the food log and pushed to Google Health.                               |
 | Burn property                  | `calories_burned`                                                | Written to the food log.                                                          |
+| Burn data source               | Google/Fitbit wearables only                                     | Or Google sources, or all sources (can include other apps' data).                 |
 | Carbs / Fat / Protein property | `carbs_total` / `fat_total` / `protein_total`                    | Grams, sent to Google Health with the calories. Missing or 0 values are left out. |
 | Entry name                     | `Daily intake`                                                   | Name of the Google Health entry; entries with this name are replaced on change.   |
 | Redirect URI                   | `https://rmac0001.github.io/google-health-sync/auth.html`        | Must match a redirect URI on the Google client.                                   |

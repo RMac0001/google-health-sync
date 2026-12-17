@@ -282,7 +282,15 @@ describe("burn", () => {
 				end: { date: { year: 2026, month: 9, day: 24 } },
 			},
 			windowSizeDays: 1,
+			dataSourceFamily: "users/me/dataSourceFamilies/google-wearables",
 		});
+	});
+
+	it("rolls up from the chosen data source family", async () => {
+		const google = new FakeGoogle();
+		await fetchBurn(["2026-09-21"], google.client(), "all-sources");
+		const body = JSON.parse(google.apiRequests()[0]?.body ?? "{}") as Record<string, unknown>;
+		expect(body.dataSourceFamily).toBe("users/me/dataSourceFamilies/all-sources");
 	});
 
 	it("writes burn next to cal_total and leaves other properties alone", async () => {

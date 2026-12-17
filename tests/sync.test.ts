@@ -33,6 +33,20 @@ describe("runSync", () => {
 		expect(store.get("2026-09-23")?.calories_burned).toBe(2500);
 	});
 
+	it("fetches burn from the data source set in settings", async () => {
+		const google = new FakeGoogle();
+		const store = new MemoryStore();
+		await runSync(["2026-09-23"], {
+			...deps(google, store),
+			settings: { ...settings, burnSource: "google-sources" },
+		});
+
+		const rollup = google.apiRequests().find((r) => r.url.includes("dailyRollUp"));
+		expect(JSON.parse(rollup?.body ?? "{}")).toMatchObject({
+			dataSourceFamily: "users/me/dataSourceFamilies/google-sources",
+		});
+	});
+
 	it("skips both jobs for a day with no food log and creates nothing", async () => {
 		const google = new FakeGoogle();
 		google.burn.set("2026-09-23", 2500);

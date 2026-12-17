@@ -16,7 +16,7 @@ export interface BurnProbe {
 }
 
 export const BURN_PROBES: readonly BurnProbe[] = [
-	{ label: "Total, all sources (what the sync uses)", dataType: TOTAL_CALORIES, daysBefore: 0 },
+	{ label: "Total, all sources", dataType: TOTAL_CALORIES, daysBefore: 0 },
 	{
 		label: "Total, all sources, 3-day request",
 		dataType: TOTAL_CALORIES,

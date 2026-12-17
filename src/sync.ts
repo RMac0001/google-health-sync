@@ -46,7 +46,7 @@ export async function runSync(dates: string[], deps: SyncDeps): Promise<RunRepor
 	let burnFetchError: string | undefined;
 	if (canBurn && dates.length > 0) {
 		try {
-			burnByDate = await fetchBurn(dates, deps.client);
+			burnByDate = await fetchBurn(dates, deps.client, deps.settings.burnSource);
 		} catch (error) {
 			if (stopsRun(error)) return stop(report, error, log);
 			burnFetchError = errorMessage(error);

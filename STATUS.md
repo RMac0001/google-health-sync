@@ -83,7 +83,10 @@ screen's Branding page, which Google requires before publishing to production.
   The request uses the default data source family (all sources). 0.3.2 adds a **Show Google
   Health burn for a date** command that queries the day by source family
   (`google-wearables`, `google-sources`), with a 3-day range, and `active-energy-burned`, to
-  find which request matches the app.
+  find which request matches the app. Live result for Dec 16: all sources 3101, wearables
+  3485 (matches the app), Google sources 3485; active 827 (all) vs 824 (wearables), so the gap
+  is in the resting part. **0.3.3 rolls up burn from `google-wearables` by default**, with a
+  "Burn data source" setting (wearables / Google sources / all sources).
 
 ## Behaviour notes
 

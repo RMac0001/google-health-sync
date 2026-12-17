@@ -8,6 +8,7 @@ import {
 } from "obsidian";
 import { MAX_WINDOW_DAYS, parseSyncTime } from "./dates";
 import { DEFAULT_REDIRECT_URI, SCOPES, missingScopes } from "./google/auth";
+import { BURN_SOURCES, type BurnSource } from "./jobs/burn";
 import { describeResult } from "./jobs/types";
 import type GoogleHealthSyncPlugin from "./main";
 import type { RunReport } from "./sync";
@@ -20,6 +21,8 @@ export interface GoogleHealthSyncSettings {
 	foodLogPath: string;
 	intakeProperty: string;
 	burnProperty: string;
+	/** Data source family the burn is rolled up from (see BURN_SOURCES). */
+	burnSource: BurnSource;
 	/** Macro totals (grams) sent with the calories. */
 	carbsProperty: string;
 	fatProperty: string;
@@ -41,6 +44,7 @@ export const DEFAULT_SETTINGS: GoogleHealthSyncSettings = {
 	foodLogPath: "Data/Food Logs/FL-{YYYY}/FL-{YYYY}-{MM}/FL-{YYYY}-{MM}-{DD}.md",
 	intakeProperty: "cal_total",
 	burnProperty: "calories_burned",
+	burnSource: "google-wearables",
 	carbsProperty: "carbs_total",
 	fatProperty: "fat_total",
 	proteinProperty: "protein_total",
@@ -171,6 +175,11 @@ export class GoogleHealthSyncSettingTab extends PluginSettingTab {
 						name: "Burn property",
 						desc: "Property the day's calories burned are written to.",
 						control: { type: "text", key: "burnProperty", validate: required },
+					},
+					{
+						name: "Burn data source",
+						desc: "Which sources Google adds up for calories burned. Wearables only matches the Google Health app; all sources can include other apps' data.",
+						control: { type: "dropdown", key: "burnSource", options: BURN_SOURCES },
 					},
 					{
 						name: "Carbs property",
